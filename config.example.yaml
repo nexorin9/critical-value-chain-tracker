@@ -1,0 +1,141 @@
+# Critical Value Chain Tracker 配置文件示例
+# 复制此文件为 config.yaml 并修改相应配置
+
+# ============================================================
+# 全局阈值配置（分钟）
+# ============================================================
+thresholds:
+  notified: 5        # PENDING → NOTIFIED 标准时长
+  acknowledged: 15    # NOTIFIED → ACKNOWLEDGED 标准时长
+  handled: 30         # ACKNOWLEDGED → HANDLED 标准时长
+
+# ============================================================
+# 科室配置及阈值覆盖
+# ============================================================
+departments:
+  - name: 心内科
+    thresholds:
+      notified: 3        # 心内科要求更快的通知速度
+      acknowledged: 10
+      handled: 20
+
+  - name: 急诊科
+    thresholds:
+      notified: 2        # 急诊科要求最高优先级
+      acknowledged: 5
+      handled: 15
+
+  - name: ICU
+    thresholds:
+      notified: 1        # ICU 要求即时响应
+      acknowledged: 3
+      handled: 10
+
+  - name: 呼吸内科
+    # 使用全局阈值，不单独配置
+
+# ============================================================
+# 检验项目维度的阈值覆盖
+# ============================================================
+item_overrides:
+  血钾:
+    notified: 2
+    acknowledged: 5
+    handled: 10
+
+  血糖:
+    notified: 3
+    acknowledged: 10
+    handled: 15
+
+  血气分析:
+    notified: 1
+    acknowledged: 3
+    handled: 8
+
+# ============================================================
+# 字段映射配置
+# 用于适配不同 HIS/LIS 系统的字段名差异
+# ============================================================
+field_mappings:
+  # 危急值事件字段映射
+  lab_critical_values:
+    patient_id: patient_id           # 患者ID
+    patient_name: patient_name       # 患者姓名
+    test_item: test_item             # 检验项目
+    critical_value: critical_value   # 危急值
+    unit: unit                       # 单位
+    reference_range: reference_range # 参考范围
+    dept: dept                       # 科室
+    dept_code: dept_code             # 科室编码
+    specimen_type: specimen_type     # 标本类型
+    order_no: order_no               # 检验单号
+    report_time: report_time         # 报告时间
+    lab_code: lab_code               # 检验系统编码
+    lab_operator: lab_operator       # 检验操作员
+
+  # 确认事件字段映射
+  his_confirmations:
+    patient_id: patient_id           # 患者ID
+    test_item: test_item             # 检验项目
+    critical_value: critical_value   # 危急值
+    report_time: report_time         # 原报告时间（关联键）
+    confirmer: confirmer             # 确认人
+    confirmer_role: confirmer_role   # 确认人角色
+    confirm_time: confirm_time       # 确认时间
+    confirm_method: confirm_method   # 确认方式
+    dept: dept                       # 确认科室
+    dept_code: dept_code             # 科室编码
+    action_taken: action_taken       # 已采取行动
+    notes: notes                     # 备注
+
+# ============================================================
+# 数据源配置
+# ============================================================
+data_sources:
+  # 默认数据目录
+  data_dir: ./data
+
+  # 危急值文件路径（可选，默认自动发现）
+  # critical_value_file: ./data/lab_critical_values.csv
+
+  # 确认记录文件路径（可选，默认自动发现）
+  # confirmation_file: ./data/his_confirmations.csv
+
+  # 支持的文件格式
+  supported_formats:
+    - csv
+    - xlsx
+    - json
+
+# ============================================================
+# 报告输出配置
+# ============================================================
+output:
+  # 默认输出目录
+  output_dir: ./output
+
+  # HTML 报告模板路径
+  # template_dir: ./templates
+
+  # 报告文件名模板
+  # filename_template: "report_{date}.html"
+
+  # 是否自动创建输出目录
+  auto_create_dir: true
+
+# ============================================================
+# 日志配置
+# ============================================================
+logging:
+  # 日志级别: DEBUG, INFO, WARNING, ERROR
+  level: INFO
+
+  # 日志目录
+  log_dir: ./logs
+
+  # 日志文件名模板
+  # filename_template: "cv_tracker_{date}.log"
+
+  # 是否同时输出到控制台
+  console_output: true
